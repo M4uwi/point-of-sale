@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head><script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md p-6">
+        <div class="flex justify-between mb-6">
+            <h1 class="text-2xl font-bold">👤 Staff Management</h1>
+            <a href="/admin" class="text-blue-600">← Back</a>
+        </div>
+
+        <form method="POST" class="bg-gray-50 p-4 rounded-lg mb-8 grid grid-cols-4 gap-4">
+            <input type="hidden" name="action" value="add">
+            <input type="text" name="username" placeholder="Username" class="p-2 border rounded" required>
+            <input type="password" name="password" placeholder="Password" class="p-2 border rounded" required>
+            <select name="role" class="p-2 border rounded">
+                <option value="staff">Staff</option>
+                <option value="admin">Admin</option>
+            </select>
+            <button class="bg-blue-600 text-white font-bold rounded">Add User</button>
+        </form>
+
+        <table class="w-full text-left border-collapse">
+            <thead><tr class="border-b text-gray-400 text-sm">
+                <th class="p-2">Name</th><th class="p-2">Role</th><th class="p-2">Action</th>
+            </tr></thead>
+            <tbody>
+                {% for user in staff %}
+                <tr class="border-b">
+                    <td class="p-2">{{ user.username }}</td>
+                    <td class="p-2 uppercase text-xs font-bold">{{ user.role }}</td>
+                    <td class="p-2">
+                        {% if user.username != 'admin' %}
+                        <form method="POST"><input type="hidden" name="username" value="{{ user.username }}">
+                        <button name="action" value="remove" class="text-red-500">Remove</button></form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

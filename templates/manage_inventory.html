@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Poppinos - Stock Control</title>
+</head>
+<body class="bg-[#0a0a0a] text-gray-300 p-8 font-sans">
+    <div class="max-w-6xl mx-auto">
+        
+        <div class="flex justify-between items-center mb-8 border-b border-zinc-800 pb-6">
+            <h1 class="text-3xl font-black text-white">📦 STOCK <span class="text-[#FF8C00]">CONTROL</span></h1>
+            <a href="/admin" class="bg-zinc-900 px-6 py-2 rounded-xl border border-zinc-800 hover:border-[#FF8C00] transition text-xs font-bold">← BACK TO DASHBOARD</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800">
+                <p class="text-[10px] font-black text-zinc-500 uppercase mb-4">Find Liquor to Restock</p>
+                <form method="GET" action="/admin/inventory" class="flex gap-2">
+                    <input type="text" name="search" value="{{ search_query }}" placeholder="Search by name or barcode..." 
+                        class="flex-1 bg-black border border-zinc-700 rounded-lg p-3 text-white focus:border-[#FF8C00] outline-none">
+                    <button type="submit" class="bg-[#FF8C00] text-black px-6 py-3 rounded-lg font-black uppercase text-xs">Search</button>
+                    {% if search_query %}
+                        <a href="/admin/inventory" class="bg-zinc-800 p-3 rounded-lg text-xs flex items-center">Reset</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 overflow-hidden">
+                <p class="text-[10px] font-black text-[#FF8C00] uppercase mb-4 tracking-widest">Moving Fast (Top 5)</p>
+                <div class="flex gap-2 overflow-x-auto pb-2">
+                    {% for r in reports[:5] %}
+                    <div class="bg-black p-2 rounded border border-zinc-800 whitespace-nowrap">
+                        <p class="text-[10px] text-zinc-500">{{ r.item_name }}</p>
+                        <p class="text-sm font-bold text-white">{{ r.total_sold }} Sold</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-zinc-900 rounded-3xl border border-zinc-800 shadow-2xl overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-black text-[10px] text-zinc-500 uppercase">
+                    <tr>
+                        <th class="p-5">Product Name</th>
+                        <th class="p-5">Barcode</th>
+                        <th class="p-5">Price (KES)</th>
+                        <th class="p-5">Current Stock</th>
+                        <th class="p-5 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-800">
+                    {% for item in items %}
+                    <tr class="hover:bg-zinc-800/30 transition">
+                        <form method="POST">
+                            <input type="hidden" name="name" value="{{ item.Name }}">
+                            <td class="p-5">
+                                <p class="text-sm font-bold text-white">{{ item.Name }}</p>
+                                <p class="text-[10px] text-zinc-500 italic">{{ item.Category }}</p>
+                            </td>
+                            <td class="p-5 text-xs text-zinc-400">{{ item.Barcode }}</td>
+                            <td class="p-5">
+                                <input type="number" name="price" value="{{ item.Price }}" 
+                                    class="w-24 bg-black border border-zinc-700 rounded p-2 text-white focus:border-[#FF8C00]">
+                            </td>
+                            <td class="p-5">
+                                <div class="flex items-center gap-2">
+                                    <input type="number" name="stock" value="{{ item.Stock }}" 
+                                        class="w-20 bg-black border border-zinc-700 rounded p-2 text-white font-bold {% if item.Stock < 10 %}text-red-500 border-red-900{% endif %}">
+                                    {% if item.Stock < 10 %}
+                                        <span class="text-[8px] font-black bg-red-900/50 text-red-200 px-1 rounded uppercase">Low</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="p-5 text-right">
+                                <div class="flex justify-end gap-3">
+                                    <button name="action" value="update" class="text-[#FF8C00] font-black text-xs uppercase hover:underline">Update</button>
+                                    <button name="action" value="remove" onclick="return confirm('Delete permanently?')" 
+                                        class="text-zinc-600 hover:text-red-500 text-[10px] uppercase">Remove</button>
+                                </div>
+                            </td>
+                        </form>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

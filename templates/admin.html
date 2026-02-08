@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Poppinos Admin - Control Center</title>
+    <style>
+        .bg-poppinos-orange { background-color: #FF8C00; }
+        .text-poppinos-orange { color: #FF8C00; }
+        .border-poppinos-orange { border-color: #FF8C00; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+
+        /* Print Specific Logic */
+        @media print {
+            .no-print, aside, .nav-link, button { display: none !important; }
+            body { background: white !important; color: black !important; }
+            main { padding: 0 !important; width: 100% !important; }
+            .report-card { border: 1px solid #ddd !important; border-radius: 0 !important; box-shadow: none !important; background: white !important; }
+            .text-poppinos-orange, .text-white { color: black !important; }
+            table { font-size: 12px; }
+        }
+    </style>
+</head>
+<body class="bg-[#0a0a0a] text-gray-300 flex h-screen overflow-hidden font-sans">
+
+    <aside class="w-64 bg-black border-r border-zinc-800 flex flex-col no-print">
+        <div class="p-8 border-b border-zinc-800 text-center">
+            <div class="inline-block p-2 bg-zinc-900 rounded-xl border border-zinc-800 mb-4">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="h-12 w-auto mx-auto">
+            </div>
+            <h1 class="text-xl font-black text-poppinos-orange tracking-tighter">POPPINOS</h1>
+            <span class="text-white block text-[9px] font-light tracking-widest uppercase mt-1">Admin Panel</span>
+        </div>
+        
+        <nav class="flex-1 p-4 space-y-2">
+            <a href="/admin" class="block p-4 bg-zinc-900 border-l-4 border-poppinos-orange text-white rounded-r-lg font-bold">📊 Dashboard</a>
+            <a href="/admin/inventory" class="block p-4 hover:bg-zinc-900 rounded-lg transition text-zinc-500 hover:text-white">📦 Stock Control</a>
+            <a href="/admin/staff" class="block p-4 hover:bg-zinc-900 rounded-lg transition text-zinc-500 hover:text-white">👥 Staff & Users</a>
+            <div class="pt-10">
+                <p class="text-[10px] text-zinc-600 font-bold uppercase mb-2 px-4 tracking-widest">Operations</p>
+                <a href="/pos" class="block p-4 bg-orange-600/10 text-poppinos-orange rounded-lg font-bold border border-orange-600/20 hover:bg-poppinos-orange hover:text-black transition text-center">Launch POS</a>
+            </div>
+        </nav>
+
+        <div class="p-6 border-t border-zinc-800">
+            <a href="/" class="text-[10px] text-zinc-600 hover:text-red-500 transition font-bold uppercase tracking-widest">Logout System</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-10 bg-[#0a0a0a] print:bg-white">
+        
+        <div class="flex justify-between items-center mb-10 no-print">
+            <h2 class="text-3xl font-black text-white uppercase tracking-tighter italic">Business <span class="text-poppinos-orange">Intelligence</span></h2>
+            <div class="flex gap-4">
+                <button onclick="window.print()" class="bg-[#FF8C00] text-black px-6 py-2 rounded-xl font-black text-xs hover:bg-orange-500 transition shadow-lg flex items-center gap-2">
+                    <span>🖨️</span> PRINT REPORT
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 no-print">
+            <div class="bg-zinc-900 p-6 rounded-3xl border border-zinc-800">
+                <p class="text-zinc-500 text-[9px] font-black uppercase tracking-widest mb-1">Total Selection Revenue</p>
+                <p class="text-3xl font-black text-white">KES {{ "{:,.2f}".format(sales|sum(attribute='total')) }}</p>
+            </div>
+            <div class="bg-zinc-900 p-6 rounded-3xl border border-zinc-800">
+                <p class="text-zinc-500 text-[9px] font-black uppercase tracking-widest mb-1">Items Sold</p>
+                <p class="text-3xl font-black text-poppinos-orange">{{ sales|sum(attribute='qty') }}</p>
+            </div>
+            <div class="bg-zinc-900 p-6 rounded-3xl border border-zinc-800">
+                <p class="text-zinc-500 text-[9px] font-black uppercase tracking-widest mb-1">Low Stock Items</p>
+                <p class="text-3xl font-black text-red-500">{{ inventory|selectattr('Stock', 'lt', 10)|list|length }}</p>
+            </div>
+        </div>
+
+        <div class="bg-zinc-900/50 p-6 rounded-3xl border border-zinc-800 mb-8 no-print shadow-xl">
+            <form method="GET" action="/admin" class="flex flex-wrap gap-6 items-end">
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-[9px] font-black text-zinc-500 uppercase mb-2 tracking-widest">Search Transactions</label>
+                    <input type="text" name="search" value="{{ search_query }}" placeholder="Search item name..." 
+                        class="w-full bg-black border border-zinc-700 rounded-xl p-3 text-white outline-none focus:border-poppinos-orange text-sm">
+                </div>
+                <div>
+                    <label class="block text-[9px] font-black text-zinc-500 uppercase mb-2 tracking-widest">Date Filter</label>
+                    <input type="date" name="date" value="{{ date_filter }}" 
+                        class="bg-black border border-zinc-700 rounded-xl p-3 text-white outline-none focus:border-poppinos-orange text-sm">
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="bg-white text-black px-6 py-3 rounded-xl font-black text-xs hover:bg-zinc-200 transition uppercase">Filter</button>
+                    <a href="/admin" class="bg-zinc-800 text-zinc-400 px-6 py-3 rounded-xl font-black text-xs hover:text-white transition uppercase flex items-center">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-zinc-900 rounded-3xl border border-zinc-800 shadow-2xl overflow-hidden report-card">
+            <div class="p-6 bg-black border-b border-zinc-800 flex justify-between items-center print:bg-white">
+                <h3 class="font-black text-white text-xs uppercase tracking-widest print:text-black">
+                    {% if date_filter %} Daily Sales Report: {{ date_filter }} {% else %} Recent Sales Log {% endif %}
+                </h3>
+                <span class="text-[9px] text-zinc-600 uppercase font-bold print:hidden">{{ sales|length }} Entries Found</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-zinc-950 text-[10px] text-zinc-500 uppercase print:bg-gray-100">
+                        <tr>
+                            <th class="p-5 font-black">Timestamp</th>
+                            <th class="p-5 font-black">Description</th>
+                            <th class="p-5 font-black">Method</th>
+                            <th class="p-5 font-black text-right">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-800 print:divide-gray-300">
+                        {% for sale in sales %}
+                        <tr class="hover:bg-zinc-800/50 transition">
+                            <td class="p-5 text-[11px] text-zinc-500 print:text-black">{{ sale.created_at }}</td>
+                            <td class="p-5">
+                                <p class="text-sm font-bold text-white uppercase print:text-black">{{ sale.item_name }}</p>
+                                <p class="text-[10px] text-poppinos-orange font-bold">Qty: {{ sale.qty }}</p>
+                            </td>
+                            <td class="p-5">
+                                <span class="text-[10px] font-black bg-zinc-800 px-2 py-1 rounded text-zinc-400 border border-zinc-700 uppercase print:border-none print:bg-none">
+                                    {{ sale.payment }}
+                                </span>
+                            </td>
+                            <td class="p-5 text-right">
+                                <p class="text-lg font-black text-white print:text-black">KES {{ "{:,.2f}".format(sale.total) }}</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="bg-black/80 font-black print:bg-gray-100">
+                        <tr>
+                            <td colspan="3" class="p-8 text-right text-zinc-500 uppercase text-[10px] tracking-[0.2em] print:text-black">Selection Total:</td>
+                            <td class="p-8 text-right text-poppinos-orange text-2xl print:text-black">KES {{ "{:,.2f}".format(sales|sum(attribute='total')) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

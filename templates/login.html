@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Poppinos - Secure Login</title>
+    <style>
+        .poppinos-gradient {
+            background: linear-gradient(135deg, #0f0f0f 0%, #000000 100%);
+        }
+        /* This creates a soft orange aura behind your logo */
+        .logo-glow {
+            box-shadow: 0 0 40px rgba(255, 140, 0, 0.15);
+        }
+        .focus-orange:focus {
+            border-color: #FF8C00;
+            box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="poppinos-gradient h-screen flex items-center justify-center font-sans overflow-hidden">
+
+    <div class="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-orange-600/5 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-orange-600/5 rounded-full blur-[120px]"></div>
+
+    <div class="relative w-full max-w-md p-8 mx-4">
+        
+        <div class="text-center mb-8">
+            <div class="inline-block p-2 bg-zinc-900/50 rounded-2xl mb-6 logo-glow border border-zinc-800/50">
+                <img src="{{ url_for('static', filename='logo.png') }}" 
+                     alt="Poppinos Logo" 
+                     class="h-28 w-auto mx-auto object-contain drop-shadow-2xl">
+            </div>
+            
+            <h2 class="text-3xl font-black text-white tracking-tighter uppercase leading-none">Poppinos</h2>
+            <div class="flex items-center justify-center gap-2 mt-2">
+                <div class="h-[1px] w-8 bg-zinc-800"></div>
+                <p class="text-orange-500 font-bold text-[10px] tracking-[0.3em] uppercase">Liquor Management</p>
+                <div class="h-[1px] w-8 bg-zinc-800"></div>
+            </div>
+        </div>
+
+        <div class="bg-zinc-900/40 backdrop-blur-2xl p-8 rounded-[2rem] border border-white/5 shadow-2xl">
+            <form action="/" method="POST" class="space-y-5">
+                <div>
+                    <label class="block text-zinc-500 text-[9px] font-black uppercase mb-2 ml-1 tracking-widest">Operator ID</label>
+                    <input type="text" name="username" placeholder="Username" 
+                        class="w-full p-4 bg-black/50 border border-zinc-800 rounded-xl text-white outline-none focus-orange transition duration-300 placeholder:text-zinc-700" required>
+                </div>
+
+                <div>
+                    <label class="block text-zinc-500 text-[9px] font-black uppercase mb-2 ml-1 tracking-widest">Access Key</label>
+                    <input type="password" name="password" placeholder="••••••••" 
+                        class="w-full p-4 bg-black/50 border border-zinc-800 rounded-xl text-white outline-none focus-orange transition duration-300 placeholder:text-zinc-700" required>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-[#FF8C00] hover:bg-orange-500 text-black font-black py-4 rounded-xl shadow-xl shadow-orange-950/20 transition-all active:scale-[0.98] duration-200">
+                        AUTHENTICATE
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="mt-8 flex items-center justify-center gap-4">
+            <div class="flex items-center gap-1.5">
+                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
+                <span class="text-[9px] font-bold text-zinc-500 uppercase tracking-tighter">Database Connected</span>
+            </div>
+            <div class="w-px h-3 bg-zinc-800"></div>
+            <div class="flex items-center gap-1.5">
+                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
+                <span class="text-[9px] font-bold text-zinc-500 uppercase tracking-tighter">Cloud Sync Ready</span>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
